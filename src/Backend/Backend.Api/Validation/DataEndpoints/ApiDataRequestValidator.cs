@@ -2,6 +2,8 @@
 
 public class ApiDataRequestValidator : AbstractValidator<ApiDataRequest>
 {
+    private const string AllowedShortUrlCodeAndAliasCharacters = "0123456789abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ_";
+
     public ApiDataRequestValidator(IHostEnvironment environment)
     {
         RuleFor(adr => adr.LongUrl)
@@ -32,7 +34,14 @@ public class ApiDataRequestValidator : AbstractValidator<ApiDataRequest>
                 .MinimumLength(8)
                     .WithMessage("An Alias is required to be between 8 and 100 characters")
                 .MaximumLength(100)
-                    .WithMessage("An Alias is required to be between 8 and 100 characters");
+                    .WithMessage("An Alias is required to be between 8 and 100 characters")
+                .Must(MustOnlyContainAllowedCharacters)
+                    .WithMessage("Invalid characters for URL Alias"); ;
         });
+    }
+
+    public static bool MustOnlyContainAllowedCharacters(string shortUrlCode)
+    {
+        return !shortUrlCode.Any(character => !AllowedShortUrlCodeAndAliasCharacters.Contains(character));
     }
 }
