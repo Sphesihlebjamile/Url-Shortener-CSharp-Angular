@@ -64,8 +64,13 @@ export class LongUrlInput {
       errors = [...errors, "Enter a valid URL starting with http:// or https://"]
     }
     const alias = this.alias.trim();
-    if (this.aliasEnabled && (alias.length < 8 || alias.length > 100)) {
-      errors = [...errors, 'Alias must be between 8 and 100 characters'];
+    if (this.aliasEnabled) {
+      if (alias.length < 8 || alias.length > 100) {
+        errors = [...errors, 'Alias must be between 8 and 100 characters'];
+      }
+      if (!/^[A-Za-z0-9_]+$/.test(alias)) {
+        errors = [...errors, 'Alias may only contain letters, numbers, and underscores'];
+      }
     }
     if (this.expiryDateEnabled && !this.expiryDate) {
       errors = [...errors, 'Expiry date and time is required'];
