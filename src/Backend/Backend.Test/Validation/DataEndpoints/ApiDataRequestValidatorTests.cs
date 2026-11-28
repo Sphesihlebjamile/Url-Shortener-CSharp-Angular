@@ -87,6 +87,39 @@ public class ApiDataRequestValidatorTests
     }
 
     [Theory]
+    [InlineData("Sketch_123", true)]
+    [InlineData("Sketch-123", false)]
+    [InlineData("Sketch.123", false)]
+    [InlineData("Sketch 123", false)]
+    [InlineData("Sketches@123", false)]
+    [InlineData("Aliasé$123", false)]
+    public async Task ValidateAsync_WhenAliasContainsUnsupportedCharacters_ShouldValidateAllowedCharacters(
+        string alias,
+        bool expectedToBeValid)
+    {
+        // Arrange
+        var request = new ApiDataRequest()
+        {
+            LongUrl = "https://shortUrlGenerator.co.za/ThisIsALongEnoughUrlBySketch",
+            Alias = alias
+        };
+
+        // Act
+        var result = await _validator.ValidateAsync(request, CancellationToken.None);
+
+        // Assert
+        result.IsValid.ShouldBe(expectedToBeValid);
+        if (expectedToBeValid)
+        {
+            result.Errors.ShouldBeEmpty();
+        }
+        else
+        {
+            result.Errors.ShouldContain(error => error.ErrorMessage == "Invalid characters for URL Alias");
+        }
+    }
+
+    [Theory]
     [InlineData("https://gsdfgsdfgsdfg")]
     [InlineData("ftp://example.com/path")]
     [InlineData("https://-invalid.com/path")]
