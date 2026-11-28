@@ -17,5 +17,22 @@ public class ApiDataRequestValidator : AbstractValidator<ApiDataRequest>
             .When(adr => !string.IsNullOrWhiteSpace(adr.LongUrl) &&
                 adr.LongUrl.Length is >= 10 and <= 1000,
                 ApplyConditionTo.CurrentValidator);
+
+        When(adr => adr.ExpiryDate != null, () => {
+            RuleFor(adr => adr.ExpiryDate)
+                .GreaterThan(DateTimeOffset.UtcNow)
+                .LessThan(DateTimeOffset.MaxValue);
+        });
+
+        When(adr => adr.Alias != null, () =>
+        {
+            RuleFor(adr => adr.Alias)
+                .NotEmpty()
+                    .WithMessage("Invalid Alias value")
+                .MinimumLength(8)
+                    .WithMessage("An Alias is required to be between 8 and 100 characters")
+                .MaximumLength(100)
+                    .WithMessage("An Alias is required to be between 8 and 100 characters");
+        });
     }
 }

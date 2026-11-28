@@ -6,7 +6,7 @@ public static class RedirectEndpoints
     public static IEndpointRouteBuilder MapRedirectEndpoints(
         this IEndpointRouteBuilder builder)
     {
-        builder.MapGet("/{shortUrlCode}", GetLongUrl)
+        builder.MapGet("/{shortUrlCodeOrAlias}", GetLongUrl)
             .WithName("GetLongUrl")
             .WithDisplayName("Get Long URL Endpoint")
             .WithDescription("Accepts a shortened URL as input and returns the original long URL")
@@ -18,12 +18,12 @@ public static class RedirectEndpoints
     }
 
     public static async Task<IResult> GetLongUrl(
-        [FromRoute] string shortUrlCode,
+        [FromRoute] string shortUrlCodeOrAlias,
         HttpContext httpContext,
         IOptions<ShortenerSettings> shortenerSettings,
         ILongUrlOrchestrator orchestrator)
     {
-        var validationResult = LongUrlRequestValidator.ValidateShortUrlCode(shortUrlCode);
+        var validationResult = LongUrlRequestValidator.ValidateShortUrlCodeOrAlias(shortUrlCodeOrAlias);
         if (!validationResult.IsValid)
         {
             return Results.Redirect(shortenerSettings.Value.ClientApplicationHomeUrl, permanent: false);
@@ -31,7 +31,7 @@ public static class RedirectEndpoints
 
         try
         {
-            var results = await orchestrator.ExecuteAsync(shortUrlCode);
+            var results = await orchestrator.ExecuteAsync(shortUrlCodeOrAlias);
             return Results.Redirect(results.LongUrl, permanent: true);
         }
         catch (Exception ex)

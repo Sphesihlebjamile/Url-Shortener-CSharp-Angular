@@ -13,14 +13,16 @@ public sealed class LongUrlPlan :
         _urlShortenerDb = urlShortenerDb;
     }
 
-    public async Task<LongUrlOutput> ExecuteAsync(string shortUrlCode)
+    public async Task<LongUrlOutput> ExecuteAsync(string shortUrlCodeOrAlias)
     {
         // Get the long Url from the database using the short URL
-        var urlEntry = await _urlShortenerDb.GetLongUrlByShortUrlCode(shortUrlCode, default);
+        string? alias = shortUrlCodeOrAlias.Length > 7 ? shortUrlCodeOrAlias : null;
+        string? shortUrlCode = shortUrlCodeOrAlias.Length <= 7 ? shortUrlCodeOrAlias : null;
+        var urlEntry = await _urlShortenerDb.GetLongUrlByShortUrlCode(shortUrlCode, alias, default);
 
         if (urlEntry == null)
         {
-            throw new LongUrlNotFoundException($"{shortUrlCode}: A long url for the provided short url does not exist.");
+            throw new LongUrlNotFoundException($"{shortUrlCodeOrAlias}: A long url for the provided short url does not exist.");
         }
 
         if(urlEntry.ExpiryDate != null &&
@@ -28,7 +30,7 @@ public sealed class LongUrlPlan :
         {
             await _urlShortenerDb.DisableShortUrl(urlEntry.Id, default);
 
-            throw new LongUrlNotFoundException($"{shortUrlCode}: A long url for the provided short url has expired.");
+            throw new LongUrlNotFoundException($"{shortUrlCodeOrAlias}: A long url for the provided short url has expired.");
         }
 
         return new LongUrlOutput(urlEntry.LongUrl);
