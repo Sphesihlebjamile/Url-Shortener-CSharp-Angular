@@ -12,7 +12,7 @@ public class Url
     /// <summary>
     /// The shortened version of the URL.
     /// </summary>
-    public required string ShortUrl { get; set; }
+    public required string ShortUrlCode { get; set; }
     /// <summary>
     /// The alias associated with the shortened URL.
     /// </summary>
