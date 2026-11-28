@@ -25,10 +25,10 @@ public class LongUrlOrchestratorTests
             ExpiryDate = null,
             LongUrl = "https://urlshortener.example",
             LastUpdated = DateTimeOffset.UtcNow.AddMonths(-3),
-            ShortUrl = shortUrlCode
+            ShortUrlCode = shortUrlCode
         };
 
-        _urlShortenerDb.GetLongUrlByShortUrlCode(shortUrlCode, default)
+        _urlShortenerDb.GetLongUrlByShortUrlCode(shortUrlCode, null, default)
             .Returns(urlEntry);
 
         // Act

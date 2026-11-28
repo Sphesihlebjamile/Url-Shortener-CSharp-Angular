@@ -15,10 +15,11 @@ export class UrlShortenerApi {
   shortenUrl(
     longUrl: string,
     expiryDate: string | null,
+    alias: string | null,
     onSuccess: (response: ShortenUrlResponse) => void,
     onError: (error: HttpErrorResponse) => void,
   ): void {
-    this.http.post<ShortenUrlResponse>(this.shortenUrlApiUrl, { longUrl, expiryDate }).subscribe({
+    this.http.post<ShortenUrlResponse>(this.shortenUrlApiUrl, { longUrl, expiryDate, alias }).subscribe({
       next: onSuccess,
       error: onError,
     });

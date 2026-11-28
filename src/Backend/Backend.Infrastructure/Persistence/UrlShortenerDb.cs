@@ -31,7 +31,7 @@ public sealed class UrlShortenerDb : IUrlShortenerDb
 
         var command = new CommandDefinition(
                 commandText: StoredProcedureNames.GETSHORTURLCODEBYLONGURL,
-                parameters: new { LongUrl = longUrl },
+                parameters: new { LongUrl = longUrl},
                 commandType: CommandType.StoredProcedure,
                 cancellationToken: cancellationToken
             );
@@ -41,7 +41,7 @@ public sealed class UrlShortenerDb : IUrlShortenerDb
         return data.AsList().FirstOrDefault();
     }
 
-    public async Task<bool> InsertNewUrlAsync(long id, string longUrl, string shortUrl, DateTimeOffset? expiryDate, CancellationToken cancellationToken)
+    public async Task<bool> InsertNewUrlAsync(long id, string longUrl, string shortUrl, string? alias, DateTimeOffset? expiryDate, CancellationToken cancellationToken)
     {
         await using var connection = this.OpenConnection();
 
@@ -51,6 +51,7 @@ public sealed class UrlShortenerDb : IUrlShortenerDb
             LongUrl = longUrl,
             ShortUrlCode = shortUrl,
             ExpiryDate = expiryDate,
+            Alias = alias
         };
 
         var command = new CommandDefinition(
@@ -65,13 +66,13 @@ public sealed class UrlShortenerDb : IUrlShortenerDb
         return data.First() > 0;
     }
 
-    public async Task<Url?> GetLongUrlByShortUrlCode(string shortUrlCode, CancellationToken cancellationToken)
+    public async Task<Url?> GetLongUrlByShortUrlCode(string? shortUrlCode, string? alias, CancellationToken cancellationToken)
     {
         await using var connection = this.OpenConnection();
 
         var command = new CommandDefinition(
             commandText: StoredProcedureNames.GETLONGURLBYSHORTURLCODE,
-            parameters: new { ShortUrl = shortUrlCode },
+            parameters: new { ShortUrlCode = shortUrlCode, Alias = alias },
             commandType: CommandType.StoredProcedure,
             cancellationToken: cancellationToken);
 
