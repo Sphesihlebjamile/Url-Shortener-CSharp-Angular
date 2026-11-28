@@ -31,7 +31,9 @@ public sealed class UrlShortenerPlan :
         {
             await HandleUrlExpiry(urlEntry, request.ExpiryDate, default);
 
-            return new UrlShortenerOutput($"{_shortenerSettings.ApiApplicationUrl}/{urlEntry.ShortUrl}");
+            return urlEntry.Alias == null
+                ? new UrlShortenerOutput($"{_shortenerSettings.ApiApplicationUrl}/{urlEntry.ShortUrlCode}")
+                : new UrlShortenerOutput($"{_shortenerSettings.ApiApplicationUrl}/{urlEntry.Alias}");
         }
 
         // If it doesn't exist, get a globally unique Id
@@ -42,7 +44,7 @@ public sealed class UrlShortenerPlan :
         var shortCode = _base62Converter.Execute(newUniqueId);
 
         // Save to database
-        var dbResult = await _urlShortenerDb.InsertNewUrlAsync(newUniqueId, request.LongUrl, shortCode, request.ExpiryDate, CancellationToken.None);
+        var dbResult = await _urlShortenerDb.InsertNewUrlAsync(newUniqueId, request.LongUrl, shortCode, request.Alias, request.ExpiryDate, CancellationToken.None);
 
         if (!dbResult)
         {
@@ -50,7 +52,9 @@ public sealed class UrlShortenerPlan :
         }
 
         // Return
-        var output = new UrlShortenerOutput($"{_shortenerSettings.ApiApplicationUrl}/{shortCode}");
+        var output = request.Alias == null
+            ? new UrlShortenerOutput($"{_shortenerSettings.ApiApplicationUrl}/{shortCode}")
+            : new UrlShortenerOutput($"{_shortenerSettings.ApiApplicationUrl}/{request.Alias}");
         return output;
     }
 

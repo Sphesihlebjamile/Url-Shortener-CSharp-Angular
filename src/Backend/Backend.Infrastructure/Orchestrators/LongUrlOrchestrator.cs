@@ -10,8 +10,8 @@ public sealed class LongUrlOrchestrator :
         _longUrlPlan = longUrlPlan;
     }
 
-    public async Task<LongUrlOutput> ExecuteAsync(string longUrl)
+    public async Task<LongUrlOutput> ExecuteAsync(string shortUrlCodeOrAlias)
     {
-        return await _longUrlPlan.ExecuteAsync(longUrl);
+        return await _longUrlPlan.ExecuteAsync(shortUrlCodeOrAlias);
     }
 }
