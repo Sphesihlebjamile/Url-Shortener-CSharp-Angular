@@ -37,6 +37,36 @@ public class LongUrlPlanTests
             .DisableShortUrl(Arg.Any<long>(), Arg.Any<CancellationToken>());
         result.LongUrl.ShouldBe(urlEntry.LongUrl);
     }
+
+    [Fact]
+    public async Task LongUrlPlan_WhenAliasIsProvided_ShouldReturnAssociatedLongUrl()
+    {
+        // Arrange
+        const string alias = "myAlias_123";
+        Url urlEntry = new()
+        {
+            Id = Random.Shared.NextInt64(),
+            CreatedDate = DateTimeOffset.UtcNow.AddMonths(-3),
+            IsActive = true,
+            ExpiryDate = null,
+            LongUrl = "https://urlshortener.example/target",
+            LastUpdated = DateTimeOffset.UtcNow.AddMonths(-3),
+            ShortUrlCode = "G8sV09",
+            Alias = alias
+        };
+
+        _urlShortenerDb.GetLongUrlByShortUrlCode(null, alias, default)
+            .Returns(urlEntry);
+
+        // Act
+        var result = await _sut.ExecuteAsync(alias);
+
+        // Assert
+        await _urlShortenerDb.Received(1)
+            .GetLongUrlByShortUrlCode(null, alias, default);
+        result.LongUrl.ShouldBe(urlEntry.LongUrl);
+    }
+
     [Fact]
     public async Task LongUrlPlan_WhenValidInputThatDoesNotExist_ShouldThrowNotFoundException()
     {

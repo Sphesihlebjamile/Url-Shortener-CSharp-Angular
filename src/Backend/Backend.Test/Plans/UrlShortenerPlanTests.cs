@@ -49,6 +49,44 @@ public class UrlShortenerPlanTests
     }
 
     [Fact]
+    public async Task UrlShortenerPlan_WhenAliasProvided_ShouldReturnAliasInShortUrl()
+    {
+        // Arrange
+        var shortUrlCode = "4C92";
+        var uniqueId = 1000000L;
+        var alias = "myAlias_123";
+        var urlShortenerPlanInput = new UrlShortenerInput("https://example.com/a-long-url", null, alias);
+
+        _urlShortenerDb.GetShortUrlCodeByLongUrlAsync(urlShortenerPlanInput.LongUrl, CancellationToken.None)
+            .Returns((Url?)null);
+        _urlShortenerDb.GetLatestUrlsIdAsync(CancellationToken.None)
+            .Returns(uniqueId);
+        _base62Converter.Execute(uniqueId + 1)
+            .Returns(shortUrlCode);
+        _urlShortenerDb.InsertNewUrlAsync(
+                uniqueId + 1,
+                urlShortenerPlanInput.LongUrl,
+                shortUrlCode,
+                alias,
+                urlShortenerPlanInput.ExpiryDate,
+                CancellationToken.None)
+            .Returns(true);
+
+        // Act
+        var result = await _sut.ExecuteAsync(urlShortenerPlanInput);
+
+        // Assert
+        result.ShortUrl.ShouldBe($"{_shortenerSettings.Value.ApiApplicationUrl}/{alias}");
+        await _urlShortenerDb.Received(1).InsertNewUrlAsync(
+            uniqueId + 1,
+            urlShortenerPlanInput.LongUrl,
+            shortUrlCode,
+            alias,
+            urlShortenerPlanInput.ExpiryDate,
+            CancellationToken.None);
+    }
+
+    [Fact]
     public async Task UrlShortenerPlan_WhenDatabaseFailed_ShouldThrowShortUrlGenerationException()
     {
         // Arrange
