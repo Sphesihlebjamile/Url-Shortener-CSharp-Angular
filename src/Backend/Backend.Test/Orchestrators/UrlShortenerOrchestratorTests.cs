@@ -29,7 +29,7 @@ public class UrlShortenerOrchestratorTests
         var shortUrlCode = "4C92";
         var uniqueId = 1000000L;
         string longUrl = "https://urlshortener.example/home";
-        var urlShortenerInput = new UrlShortenerInput(longUrl);
+        var urlShortenerInput = new UrlShortenerInput(longUrl, null, null);
         var expectedShortUrl = $"{_shortenerSettings.Value.ApiApplicationUrl}/{shortUrlCode}";
         var urlShortenerOutput = new UrlShortenerOutput(expectedShortUrl);
         Url? getShortUrlByLongUrlOutput = null;
@@ -40,7 +40,7 @@ public class UrlShortenerOrchestratorTests
             .Returns(uniqueId);
         _base62Converter.Execute(uniqueId + 1)
             .Returns(shortUrlCode);
-        _urlShortenerDb.InsertNewUrlAsync(uniqueId + 1, urlShortenerInput.LongUrl, shortUrlCode, urlShortenerInput.ExpiryDate, CancellationToken.None)
+        _urlShortenerDb.InsertNewUrlAsync(uniqueId + 1, urlShortenerInput.LongUrl, shortUrlCode, null, urlShortenerInput.ExpiryDate, CancellationToken.None)
             .Returns(true);
 
         // Act
@@ -57,7 +57,7 @@ public class UrlShortenerOrchestratorTests
     public async Task UrlShortenerOrchestrator_WhenInvalidInput_ShouldThrowUrlShortenerGenerationException()
     {
         // Arrange
-        var urlShortenerInput = new UrlShortenerInput("");
+        var urlShortenerInput = new UrlShortenerInput("", null, null);
 
         // Act & Assert
         var exception = await Should.ThrowAsync<ShortUrlGenerationException>(
@@ -78,7 +78,7 @@ public class UrlShortenerOrchestratorTests
         // Arrange
         var shortUrlCode = "4C92";
         var uniqueId = 1000000L;
-        var urlShortenerPlanInput = new UrlShortenerInput("sdgvsdfsdf");
+        var urlShortenerPlanInput = new UrlShortenerInput("sdgvsdfsdf", null, null);
         Url? getShortUrlCodeByLongUrlOutput = null;
 
         _urlShortenerDb.GetShortUrlCodeByLongUrlAsync(urlShortenerPlanInput.LongUrl, CancellationToken.None)
@@ -87,7 +87,7 @@ public class UrlShortenerOrchestratorTests
             .Returns(uniqueId);
         _base62Converter.Execute(uniqueId + 1)
             .Returns(shortUrlCode);
-        _urlShortenerDb.InsertNewUrlAsync(uniqueId + 1, urlShortenerPlanInput.LongUrl, shortUrlCode, urlShortenerPlanInput.ExpiryDate, CancellationToken.None)
+        _urlShortenerDb.InsertNewUrlAsync(uniqueId + 1, urlShortenerPlanInput.LongUrl, shortUrlCode, null, urlShortenerPlanInput.ExpiryDate, CancellationToken.None)
             .Returns(false);
 
         // Act & Assert

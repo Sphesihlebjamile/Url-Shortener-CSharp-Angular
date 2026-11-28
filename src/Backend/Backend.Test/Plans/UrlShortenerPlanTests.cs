@@ -26,7 +26,7 @@ public class UrlShortenerPlanTests
         // Arrage
         var shortUrlCode = "4C92";
         var uniqueId = 1000000L;
-        var urlShortenerPlanInput = new UrlShortenerInput("sdgvsdfsdf");
+        var urlShortenerPlanInput = new UrlShortenerInput("sdgvsdfsdf", null, null);
         var expectedShortUrl = $"{_shortenerSettings.Value.ApiApplicationUrl}/{shortUrlCode}";
         Url? getShortUrlByLongUrlOutput = null;
 
@@ -36,7 +36,7 @@ public class UrlShortenerPlanTests
             .Returns(uniqueId);
         _base62Converter.Execute(uniqueId + 1)
             .Returns(shortUrlCode);
-        _urlShortenerDb.InsertNewUrlAsync(uniqueId + 1, urlShortenerPlanInput.LongUrl, shortUrlCode, urlShortenerPlanInput.ExpiryDate, CancellationToken.None)
+        _urlShortenerDb.InsertNewUrlAsync(uniqueId + 1, urlShortenerPlanInput.LongUrl, shortUrlCode, null, urlShortenerPlanInput.ExpiryDate, CancellationToken.None)
             .Returns(true);
 
         // Act
@@ -54,7 +54,7 @@ public class UrlShortenerPlanTests
         // Arrange
         var shortUrlCode = "4C92";
         var uniqueId = 1000000L;
-        var urlShortenerPlanInput = new UrlShortenerInput("sdgvsdfsdf");
+        var urlShortenerPlanInput = new UrlShortenerInput("sdgvsdfsdf", null, null);
         Url? getShortUrlByLongUrlOutput = null;
 
         _urlShortenerDb.GetShortUrlCodeByLongUrlAsync(urlShortenerPlanInput.LongUrl, CancellationToken.None)
@@ -63,7 +63,7 @@ public class UrlShortenerPlanTests
             .Returns(uniqueId);
         _base62Converter.Execute(uniqueId + 1)
             .Returns(shortUrlCode);
-        _urlShortenerDb.InsertNewUrlAsync(uniqueId + 1, urlShortenerPlanInput.LongUrl, shortUrlCode, urlShortenerPlanInput.ExpiryDate, CancellationToken.None)
+        _urlShortenerDb.InsertNewUrlAsync(uniqueId + 1, urlShortenerPlanInput.LongUrl, shortUrlCode, null, urlShortenerPlanInput.ExpiryDate, CancellationToken.None)
             .Returns(false);
 
         // Act & Assert
@@ -80,7 +80,7 @@ public class UrlShortenerPlanTests
     public async Task UrlShortenerPlan_WhenLongUrlEmpty_ShouldThrowShortUrlGenerationException()
     {
         // Arrange
-        var urlShortenerPlanInput = new UrlShortenerInput("");
+        var urlShortenerPlanInput = new UrlShortenerInput("", null, null);
 
         // Act & Assert
         var result = await Should.ThrowAsync<ShortUrlGenerationException>(
@@ -97,7 +97,7 @@ public class UrlShortenerPlanTests
     {
         // Arrange
         #pragma warning disable CS8625 // Cannot convert null literal to non-nullable reference type.
-        var urlShortenerPlanInput = new UrlShortenerInput(null);
+        var urlShortenerPlanInput = new UrlShortenerInput(null, null, null);
         #pragma warning restore CS8625 // Cannot convert null literal to non-nullable reference type.
 
         // Act & Assert
@@ -115,7 +115,7 @@ public class UrlShortenerPlanTests
     {
         // Arrange
         var shortUrlCode = "4C92";
-        var urlShortenerPlanInput = new UrlShortenerInput("sdgvsdfsdf");
+        var urlShortenerPlanInput = new UrlShortenerInput("sdgvsdfsdf", null, null);
         Url? getShortUrlByLongUrlOutput = new()
         {
             Id = Random.Shared.NextInt64(),
@@ -124,7 +124,7 @@ public class UrlShortenerPlanTests
             IsActive = true,
             LastUpdated = DateTimeOffset.UtcNow,
             LongUrl = urlShortenerPlanInput.LongUrl,
-            ShortUrl = shortUrlCode
+            ShortUrlCode = shortUrlCode
         };
 
         _urlShortenerDb.GetShortUrlCodeByLongUrlAsync(urlShortenerPlanInput.LongUrl, CancellationToken.None)
@@ -139,7 +139,7 @@ public class UrlShortenerPlanTests
         result.ShortUrl.ShouldBe($"{_shortenerSettings.Value.ApiApplicationUrl}/{shortUrlCode}");
         await _urlShortenerDb.DidNotReceive().GetLatestUrlsIdAsync(Arg.Any<CancellationToken>());
         _base62Converter.DidNotReceive().Execute(Arg.Any<long>());
-        await _urlShortenerDb.DidNotReceive().InsertNewUrlAsync(Arg.Any<long>(), Arg.Any<string>(), Arg.Any<string>(), Arg.Any<DateTimeOffset?>(), Arg.Any<CancellationToken>());
+        await _urlShortenerDb.DidNotReceive().InsertNewUrlAsync(Arg.Any<long>(), Arg.Any<string>(), Arg.Any<string>(), Arg.Any<string?>(), Arg.Any<DateTimeOffset?>(), Arg.Any<CancellationToken>());
     }
 
     [Fact]
@@ -147,11 +147,11 @@ public class UrlShortenerPlanTests
     {
         // Arrange
         var shortUrlCode = "K9s13EF";
-        var urlShortenerPlanInput = new UrlShortenerInput("https://existingLongUrl.co.za", DateTimeOffset.UtcNow.AddMonths(3));
+        var urlShortenerPlanInput = new UrlShortenerInput("https://existingLongUrl.co.za", DateTimeOffset.UtcNow.AddMonths(3), null);
         Url getShortUrlByLongUrlOutput = new()
         {
             Id = Random.Shared.NextInt64(),
-            ShortUrl = shortUrlCode,
+            ShortUrlCode = shortUrlCode,
             LongUrl = urlShortenerPlanInput.LongUrl,
             IsActive = false,
             CreatedDate = DateTimeOffset.UtcNow.AddMonths(-3),
@@ -177,7 +177,7 @@ public class UrlShortenerPlanTests
         _base62Converter.DidNotReceive()
             .Execute(Arg.Any<long>());
         await _urlShortenerDb.DidNotReceive()
-            .InsertNewUrlAsync(Arg.Any<long>(), Arg.Any<string>(), Arg.Any<string>(), Arg.Any<DateTimeOffset?>(), Arg.Any<CancellationToken>());
+            .InsertNewUrlAsync(Arg.Any<long>(), Arg.Any<string>(), Arg.Any<string>(), Arg.Any<string?>(), Arg.Any<DateTimeOffset?>(), Arg.Any<CancellationToken>());
         result.ShortUrl.ShouldBe($"{_shortenerSettings.Value.ApiApplicationUrl}/{shortUrlCode}");
     }
 }

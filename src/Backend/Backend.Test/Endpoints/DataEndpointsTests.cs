@@ -21,7 +21,7 @@ public class DataEndpointsTests
             LongUrl = "https://www.example.com?jsndvljksblrgbsuidfvnkfdjgsd"
         };
         var urlShortenerOutput = new UrlShortenerOutput("https://short.url/abc123");
-        var urlShortenerInput = new UrlShortenerInput(request.LongUrl);
+        var urlShortenerInput = new UrlShortenerInput(request.LongUrl, null, null);
 
         _orchestrator.ExecuteAsync(Arg.Any<UrlShortenerInput>()).Returns(urlShortenerOutput);
         _validator.ValidateAsync(Arg.Any<ApiDataRequest>()).Returns(new ValidationResult());
@@ -53,7 +53,7 @@ public class DataEndpointsTests
             LongUrl = "https://www.example.com?jsndvljksblrgbsuidfvnkfdjgsd"
         };
         var urlShortenerOutput = new UrlShortenerOutput("https://short.url/abc123");
-        var urlShortenerInput = new UrlShortenerInput(request.LongUrl);
+        var urlShortenerInput = new UrlShortenerInput(request.LongUrl, null, null);
 
         _orchestrator.ExecuteAsync(Arg.Any<UrlShortenerInput>()).Returns(urlShortenerOutput);
         _validator.ValidateAsync(Arg.Any<ApiDataRequest>()).Returns(new ValidationResult([

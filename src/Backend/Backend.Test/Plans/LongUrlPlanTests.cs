@@ -23,10 +23,10 @@ public class LongUrlPlanTests
             ExpiryDate = null,
             LongUrl = "https://urlshortener.example",
             LastUpdated = DateTimeOffset.UtcNow.AddMonths(-3),
-            ShortUrl = shortUrlCode
+            ShortUrlCode = shortUrlCode
         };
 
-        _urlShortenerDb.GetLongUrlByShortUrlCode(shortUrlCode, default)
+        _urlShortenerDb.GetLongUrlByShortUrlCode(shortUrlCode, null, default)
             .Returns(urlEntry);
 
         // Act
@@ -44,7 +44,7 @@ public class LongUrlPlanTests
         string shortUrlCode = "G8sV09";
         Url? urlEntry = null;
 
-        _urlShortenerDb.GetLongUrlByShortUrlCode(shortUrlCode, default)
+        _urlShortenerDb.GetLongUrlByShortUrlCode(shortUrlCode, null, default)
             .Returns(urlEntry);
 
         // Act & Assert
@@ -70,10 +70,10 @@ public class LongUrlPlanTests
             ExpiryDate = DateTimeOffset.UtcNow.AddMonths(-2),
             LongUrl = "https://urlshortener.example",
             LastUpdated = DateTimeOffset.UtcNow.AddMonths(-3),
-            ShortUrl = shortUrlCode
+            ShortUrlCode = shortUrlCode
         };
 
-        _urlShortenerDb.GetLongUrlByShortUrlCode(shortUrlCode, default)
+        _urlShortenerDb.GetLongUrlByShortUrlCode(shortUrlCode, null, default)
             .Returns(urlEntry);
 
         // Act & Assert
